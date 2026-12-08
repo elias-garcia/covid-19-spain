@@ -10,7 +10,7 @@ export { getPdfReport };
 
 const baseUrl = "https://www.mscbs.gob.es";
 const urlPath =
-  "profesionales/saludPublica/ccayes/alertasActual/nCov-China/documentos";
+  "profesionales/saludPublica/ccayes/alertasActual/nCov/documentos";
 const pdfNamePrefix = "Actualizacion";
 const possiblePdfNameSuffixes = ["COVID-19", "COVID", "COVID_1200"];
 
