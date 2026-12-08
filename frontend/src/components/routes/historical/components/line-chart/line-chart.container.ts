@@ -7,6 +7,7 @@ import LineChart, {
 } from "./line-chart.view";
 import State from "../../../../../store/state";
 import { Field } from "../../../../../domain/report.interface";
+import { autonomousCommunityLabel } from "../../../../../utils/autonomous-community-label";
 
 interface LineChartContainerProps {
   readonly field: Field;
@@ -36,7 +37,7 @@ const mapStateToData = (
       return [
         ...acc,
         {
-          id: autonomousCommunity,
+          id: autonomousCommunityLabel(autonomousCommunity),
           data: data.filter((value) => value.y !== null),
         },
       ];
@@ -50,7 +51,8 @@ const mapStateToProps = (
   { field }: LineChartContainerProps
 ): LineChartProps => ({
   data: mapStateToData(state, field),
-  title: field.charAt(0).toUpperCase() + field.slice(1),
+  title:
+    field === "icu" ? "ICU" : field.charAt(0).toUpperCase() + field.slice(1),
 });
 
 export default connect(mapStateToProps)(LineChart);

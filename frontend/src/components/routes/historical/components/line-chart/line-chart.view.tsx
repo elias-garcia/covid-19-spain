@@ -27,7 +27,7 @@ const LineChart: React.FC<LineChartProps> = ({ data, title }) => {
   const responsiveLineChartProps: LineSvgProps = {
     theme: nivoTheme,
     data,
-    margin: { top: 45, right: 10, bottom: 70, left: 40 },
+    margin: { top: 45, right: 10, bottom: 85, left: 40 },
     xScale: {
       type: "point",
     },
