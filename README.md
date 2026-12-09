@@ -68,12 +68,14 @@ The first start downloads 550 reports, about 750 MB, which takes ten to fifteen 
 2. Run:
 
    ```shell
-   # development, with hot reload
-   docker-compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+   # development, with hot reload: dashboard on http://localhost:4200
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 
-   # production
-   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up --build
+   # production: dashboard on http://localhost
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build
    ```
+
+The API is on http://localhost:3000 in both. The images use Node 24 and MongoDB 7.
 
 ### Without Docker
 

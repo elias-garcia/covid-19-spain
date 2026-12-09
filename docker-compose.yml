@@ -8,9 +8,11 @@ services:
       - ./server/.env
     ports:
       - "3000:3000"
+    depends_on:
+      - database
 
   database:
-    image: mongo:bionic
+    image: mongo:7.0
 
   frontend:
     build:

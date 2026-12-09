@@ -1,5 +1,5 @@
 # BASE image
-FROM node:slim AS base
+FROM node:24-slim AS base
 
 # BUILDER image
 FROM base AS builder
