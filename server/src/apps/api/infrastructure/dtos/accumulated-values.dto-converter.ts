@@ -1,11 +1,8 @@
-import { MongoDoc } from "../../../../shared/infrastructure/database/interfaces/mongo-doc.type";
 import { AccumulatedValues } from "../../../../shared/domain/accumulated-values.interface";
 
 export { accumulatedValuesDocToDto };
 
-function accumulatedValuesDocToDto(
-  doc: MongoDoc<AccumulatedValues>
-): AccumulatedValues {
+function accumulatedValuesDocToDto(doc: AccumulatedValues): AccumulatedValues {
   return {
     cases: doc.cases,
     deaths: doc.deaths,

@@ -11,6 +11,11 @@ const useStyles = makeStyles((theme) => ({
       height: 600,
     },
   },
+  empty: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
 }));
 
 export default useStyles;
