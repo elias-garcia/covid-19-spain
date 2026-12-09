@@ -6,7 +6,7 @@
   <img src=".github/readme/dashboard-light.png" alt="The dashboard for 29 March 2022: total cases, hospitalized, in ICU, deaths and recovered, each with the change since the report before and, for the figures the ministry stopped publishing, the date of the last one; below, a map of Spain shaded by cases in each autonomous community.">
 </picture>
 
-A REST API and a dashboard with the COVID-19 figures for each of Spain's autonomous communities, taken straight from the daily PDF reports of the Ministry of Health.
+A REST API and a dashboard with the COVID-19 figures for each of Spain's autonomous communities, taken straight from the PDF reports the Ministry of Health published.
 
 The project dates from the first weeks of the pandemic, March and April 2020. Spain only published the figures as PDFs, and the media showed a few national charts. This project reads the reports, turns them into structured data and exposes it through an API, so anyone can filter by region and date and draw their own charts. It covers 557 reports, from February 2020 to March 2022. The dashboard is one of those charts.
 
@@ -19,10 +19,10 @@ The project dates from the first weeks of the pandemic, March and April 2020. Sp
 ## How it works
 
 1. **Seed.** On the first run, the server loads the regions and the first reports, which ship with the repo.
-2. **Scrape.** A scraper downloads the next report from the ministry's website, extracts its text with `pdf-parse` and parses the tables with the figures for each region. When the server starts it catches up with every report it doesn't have yet, and a cron job checks for a new one every hour.
+2. **Scrape.** A scraper downloads the next report from the ministry's website, extracts its text with `pdf-parse` and parses the tables with the figures for each region. When the server starts it catches up with every report it doesn't have yet. A cron job still checks for a new one every hour, as it did in 2020, though there are none left to read.
 3. **Validate and store.** Each report is validated and saved in MongoDB. The reports changed format often, so a value that a report doesn't include is stored as `null`.
 4. **Serve.** An Express API returns the reports, filtered by date range and region, and the latest totals with the change since the report before.
-5. **Show.** A React dashboard shows the latest totals and a map by region, and a Historical page compares regions over time.
+5. **Show.** A React dashboard shows the latest totals and a map by region, and a Historical page compares regions over time. A total the ministry stopped publishing shows the date it goes up to.
 
 The figures for each region:
 
@@ -50,11 +50,13 @@ The ministry published 670 reports, and no two periods look the same. The parser
 
 The reports themselves are the check: in each one, the cases of the regions add up to the total the ministry prints, except in four where the report's own total doesn't match its rows.
 
+Two reports, 234 and 266, come without the table of hospitalizations in the text of the PDF, so they have no figures for them.
+
 Report 587, from 1 April 2022, is where it stops. From then on the ministry only counted the cases of people over 60, so its figures can't be compared with the earlier ones.
 
 ## Status
 
-The hosted dashboard and API ran on Heroku's free plan and are no longer online. The code still installs, builds and runs on Node 22.
+The hosted dashboard and API ran on Heroku's free plan and are no longer online. The code still installs, builds and runs on Node 24, with the dependencies it had in 2020.
 
 The first start downloads 550 reports, about 750 MB, which takes ten to fifteen minutes. The API answers from the first moment with the reports it has so far, and if the server stops half way it goes on from where it was the next time.
 
@@ -116,7 +118,7 @@ Lists the reports, each with the values for every autonomous community.
 
 ### GET /accumulated-values
 
-Returns the total of each figure, the change since the report before and the date of the last report that has it, since the ministry stopped publishing some of them:
+Returns the total of each figure, the change since the report before (`diffWithYesterday`, from when the reports were daily) and the date of the last report that has it, since the ministry stopped publishing some of them:
 
 ```json
 {
