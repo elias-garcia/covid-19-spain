@@ -13,7 +13,7 @@ The project dates from the first weeks of the pandemic, March and April 2020. Sp
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/historical-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/historical-light.png">
-  <img src=".github/readme/historical-light.png" alt="The Historical page: confirmed cases over time in Madrid, Cataluña, Andalucía, País Vasco, Comunidad Valenciana and Galicia, from February 2020 to March 2022, with the sharp rise of the last winter.">
+  <img src=".github/readme/historical-light.png" alt="The Historical page: confirmed cases and deaths over time in Madrid, Cataluña, Andalucía, País Vasco, Comunidad Valenciana and Galicia, from February 2020 to March 2022, with the sharp rise in cases of the last winter.">
 </picture>
 
 ## How it works
@@ -37,7 +37,7 @@ These are the ministry's figures as it published them. It changed how it counted
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hospitalized-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/hospitalized-light.png">
-  <img src=".github/readme/hospitalized-light.png" alt="People admitted to hospital by region, from March 2020 to April 2021, with Madrid well above the rest and steps where regions corrected their totals.">
+  <img src=".github/readme/hospitalized-light.png" alt="People admitted to hospital and to intensive care by region, from March 2020 to April 2021, with Madrid well above the rest and steps where regions corrected their totals.">
 </picture>
 
 ## Reading the reports
