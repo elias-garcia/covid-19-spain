@@ -1,5 +1,8 @@
 # BASE image
-FROM node:slim AS base
+FROM node:24-slim AS base
+
+# Create React App 3 uses a hash that OpenSSL 3 no longer allows by default
+ENV NODE_OPTIONS=--openssl-legacy-provider
 
 # BUILDER image
 FROM base AS builder

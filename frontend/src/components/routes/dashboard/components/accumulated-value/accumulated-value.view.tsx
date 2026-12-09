@@ -13,6 +13,8 @@ export interface AccumulatedValueProps {
   readonly total: number;
   readonly diff: number;
   readonly invertDiffColor?: boolean;
+  // Set when the figure is older than the last report.
+  readonly until?: string | null;
 }
 
 const AccumulatedValue: React.FC<AccumulatedValueProps> = ({
@@ -22,6 +24,7 @@ const AccumulatedValue: React.FC<AccumulatedValueProps> = ({
   total,
   diff,
   invertDiffColor,
+  until,
 }) => {
   const classes = useStyles({ color });
 
@@ -34,6 +37,10 @@ const AccumulatedValue: React.FC<AccumulatedValueProps> = ({
         {total.toLocaleString()}
       </Typography>
       <Typography>{label}</Typography>
+      {/* Always there, so the cards line up whether they have a date or not. */}
+      <Typography variant="caption" color="textSecondary">
+        {until ? `Until ${new Date(until).toLocaleDateString()}` : "\u00a0"}
+      </Typography>
       <AccumulatedValueDiff
         value={diff}
         invertColor={invertDiffColor ? true : false}

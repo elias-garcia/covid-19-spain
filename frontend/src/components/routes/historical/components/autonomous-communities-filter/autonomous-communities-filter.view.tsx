@@ -3,6 +3,7 @@ import { TextField, Typography, Chip } from "@material-ui/core";
 import { Autocomplete } from "@material-ui/lab";
 
 import useStyles from "./autonomous-communities-filter.styles";
+import { autonomousCommunityLabel } from "../../../../../utils/autonomous-community-label";
 
 export interface AutonomousCommunitiesFilterStateProps {
   readonly allAutonomousCommunities: string[] | undefined;
@@ -46,12 +47,13 @@ const AutonomousCommunitiesFilter: React.FC<AutonomousCommunitiesFilterProps> = 
         options={allAutonomousCommunities}
         value={selectedAutonomousCommunities}
         filterSelectedOptions
+        getOptionLabel={autonomousCommunityLabel}
         onChange={handleAutocompleteChange}
         className={classes.autocomplete}
         renderTags={(value, getTagProps) =>
           value.map((option, index) => (
             <Chip
-              label={option}
+              label={autonomousCommunityLabel(option)}
               {...getTagProps({ index })}
               disabled={index === 0}
             />

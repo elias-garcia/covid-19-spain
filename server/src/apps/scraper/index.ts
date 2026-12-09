@@ -12,7 +12,7 @@ import { ReportModel } from "../../shared/infrastructure/database/models/report.
 import { reportValidationSchema } from "../../shared/infrastructure/validation/schemas/report.validation-schema";
 import { validateOne } from "../../shared/infrastructure/validation";
 import { ReportNotYetAvailable } from "./domain/report-not-yet-available.error";
-import { CRON_EXPRESSION } from "./constants";
+import { CRON_EXPRESSION, LAST_SUPPORTED_REPORT_INDEX } from "./constants";
 
 export { runUntilGetUpToDate, scheduleRun };
 
@@ -50,6 +50,14 @@ async function runUntilGetUpToDate(): Promise<void> {
 async function run(): Promise<void> {
   logger.info(`[SCRAPER] STARTED`);
   const scraperConfig: MongoDoc<ScraperConfig> = await findScraperConfig();
+
+  if (scraperConfig.nextReportIndex > LAST_SUPPORTED_REPORT_INDEX) {
+    logger.info(
+      `[SCRAPER] Report number ${LAST_SUPPORTED_REPORT_INDEX} is the last one supported`
+    );
+    throw new ReportNotYetAvailable(scraperConfig.nextReportIndex);
+  }
+
   logger.info(
     `[SCRAPER] Fetching report number ${scraperConfig.nextReportIndex}`
   );

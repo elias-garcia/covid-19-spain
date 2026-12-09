@@ -1,110 +1,144 @@
 # COVID-19 Spain
 
-![Heroku CD](https://github.com/elias-garcia/covid-19-spain/workflows/Heroku%20CD/badge.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dashboard-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/dashboard-light.png">
+  <img src=".github/readme/dashboard-light.png" alt="The dashboard for 29 March 2022: total cases, hospitalized, in ICU, deaths and recovered, each with the change since the report before and, for the figures the ministry stopped publishing, the date of the last one; below, a map of Spain shaded by cases in each autonomous community.">
+</picture>
 
-The aim of this project is to normalize and centralize data from the daily
-reports made by the spanish government about the COVID-19 pandemic and expose
-them through a REST API for further analysis, like, for example, tracking the
-evolution of the virus along the time on each autonomous community.
+A REST API and a dashboard with the COVID-19 figures for each of Spain's autonomous communities, taken straight from the PDF reports the Ministry of Health published.
 
-Another motivation for this project is to have undistorted COVID-19 related data
-that can be filtered and aggregated to create more advanced charts than those
-shown by the media. The first thing is achieved by reading directly the reports
-published by the spanish government and don't rely in other third party data
-sources, and the second one is accomplished by exposing the data extracted from
-this reports through a REST API.
+The project dates from the first weeks of the pandemic, March and April 2020. Spain only published the figures as PDFs, and the media showed a few national charts. This project reads the reports, turns them into structured data and exposes it through an API, so anyone can filter by region and date and draw their own charts. It covers 557 reports, from February 2020 to March 2022. The dashboard is one of those charts.
 
-The dashboard is publicly avaibale at
-[https://covid-19-spain-tracker.herokuapp.com](https://covid-19-spain-tracker.herokuapp.com).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/historical-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/historical-light.png">
+  <img src=".github/readme/historical-light.png" alt="The Historical page: confirmed cases over time in Madrid, Cataluña, Andalucía, País Vasco, Comunidad Valenciana and Galicia, from February 2020 to March 2022, with the sharp rise of the last winter.">
+</picture>
 
-The REST API is also available at
-[https://covid-19-spain-api.herokuapp.com](https://covid-19-spain-api.herokuapp.com).
-You can find the documentation for the available endpoints at the end of this
-README.
+## How it works
 
-# How does it works?
+1. **Seed.** On the first run, the server loads the regions and the first reports, which ship with the repo.
+2. **Scrape.** A scraper downloads the next report from the ministry's website, extracts its text with `pdf-parse` and parses the tables with the figures for each region. When the server starts it catches up with every report it doesn't have yet. A cron job still checks for a new one every hour, as it did in 2020, though there are none left to read.
+3. **Validate and store.** Each report is validated and saved in MongoDB. The reports changed format often, so a value that a report doesn't include is stored as `null`.
+4. **Serve.** An Express API returns the reports, filtered by date range and region, and the latest totals with the change since the report before.
+5. **Show.** A React dashboard shows the latest totals and a map by region, and a Historical page compares regions over time. A total the ministry stopped publishing shows the date it goes up to.
 
-The spanish government publish a daily report about the COVID-19 disease in a
-pdf format. The application runs an scraper hourly using a cron job that will
-try to fetch the next report. If it's available, it will parse its content and
-store it in MongoDB.
+The figures for each region:
 
-All of the published reports are very different between them, so you can expect
-`null` values for a field not present in a report.
+- **Cases**: confirmed cases, in every report.
+- **Deaths**: deaths from COVID-19, in every report.
+- **Hospitalized**: people admitted to hospital, until 16 April 2021.
+- **ICU**: people admitted to intensive care, until 16 April 2021.
+- **Recovered**: people who recovered, until 4 May 2020.
 
-- **Cases**: The number of COVID-19 confirmed cases.
-- **Deaths**: The number of deaths due to the COVID-19 disease.
-- **Hospitalized**: The number of people hospitalized.
-- **ICU**: The number of people in intensive care unit.
-- **Recovered**: The number of people who recovered from the COVID-19 disease.
+These are the ministry's figures as it published them. It changed how it counted more than once and regions corrected their totals, so some series have steps: Madrid's hospitalizations, for example, jump when it starts to report the total instead of the people in hospital that day.
 
-All this data will be then available through the API.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hospitalized-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset=".github/readme/hospitalized-light.png">
+  <img src=".github/readme/hospitalized-light.png" alt="People admitted to hospital by region, from March 2020 to April 2021, with Madrid well above the rest and steps where regions corrected their totals.">
+</picture>
 
-# Installation
+## Reading the reports
 
-You can deploy the whole application in your favorite OS using `docker` and
-`docker-compose`.
+The ministry published 670 reports, and no two periods look the same. The parser handles the 550 that go from number 37 to number 586 (the first ones ship with the repo):
 
-## Production
+- **Up to report 76** there is a single table with every figure.
+- **From report 77** the cases are in one table and the hospitalizations, ICU admissions, deaths and recoveries in another. Later the deaths get their own table, and in the last reports they are back with the cases.
+- **The text of a PDF has no cells.** A row can be split across lines, two tables side by side come out with their rows interleaved, and an empty cell leaves no trace. So the parser finds each table by its rows, tells them apart by their headings and, when a row is missing cells, looks for the only way to place the rest that makes sense.
 
-NOTE: The application is designed to run at the free tier of Heroku, so
-currently the server will run as a single service, but you can follow the next
-steps to deploy it using `docker-compose`.
+The reports themselves are the check: in each one, the cases of the regions add up to the total the ministry prints, except in four where the report's own total doesn't match its rows.
 
-1. Rename the `.env.template` file to `.env`.
+Two reports, 234 and 266, come without the table of hospitalizations in the text of the PDF, so they have no figures for them.
 
+Report 587, from 1 April 2022, is where it stops. From then on the ministry only counted the cases of people over 60, so its figures can't be compared with the earlier ones.
+
+## Status
+
+The hosted dashboard and API ran on Heroku's free plan and are no longer online. The code still installs, builds and runs on Node 24, with the dependencies it had in 2020.
+
+The first start downloads 550 reports, about 750 MB, which takes ten to fifteen minutes. The API answers from the first moment with the reports it has so far, and if the server stops half way it goes on from where it was the next time.
+
+## Running it locally
+
+### With Docker
+
+1. Copy `server/.env.template` to `server/.env`.
 2. Run:
 
    ```shell
-   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up --build
+   # development, with hot reload: dashboard on http://localhost:4200
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+
+   # production: dashboard on http://localhost
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build
    ```
 
-## Development
+The API is on http://localhost:3000 in both. The images use Node 24 and MongoDB 7.
 
-1. Rename the `.env.template` file to `.env`.
+### Without Docker
 
-2. Run:
+You need Node and MongoDB.
 
-   ```shell
-   docker-compose -f docker-compose.yml -f docker-compose.dev.yml up --build
-   ```
+```shell
+# API, on the port in server/.env
+cd server
+cp .env.template .env   # point MONGODB_URI at your MongoDB
+npm install
+npm run build
+npm run start:prod
 
-# REST API endpoints
+# Dashboard
+cd frontend
+npm install
+REACT_APP_API_URL=http://localhost:3000 NODE_OPTIONS=--openssl-legacy-provider npm run start:dev
+```
 
-A Postman collection is included in the repo, so you can just import it and
-you'll see all the available endpoints with their available query params for a
-more advanced filtering.
+Create React App 3 needs `--openssl-legacy-provider` on Node 17 and later, for `npm run build` too.
 
-## GET /autonomous-communities
+## REST API
 
-List all of the spanish autonomous communities available to use in the
-`autonomousCommunities` query parameter of the `GET /reports` endpoint.
+The repo includes a Postman collection with every endpoint and its query parameters.
 
-## GET /reports
+### GET /autonomous-communities
 
-List all of the reports made publicly available by the government. Each report
-contains the values reported for each autonomous community.
+Lists the autonomous communities, with the values the `autonomousCommunities` parameter of `GET /reports` accepts.
 
-- Query parameters:
+### GET /reports
 
-  - **from**: Date in ISO 8601 format from which you want to retrieve the
-    reports.
-  - **to**: Date in ISO 8601 format to which you want to retrieve the reports.
-  - **autonomousCommunities**: Comma seppared list of the autonomous communities
-    values to be included in the report.
-  - **sortField**: String which represents the field by which we want to order
-    the results.
-  - **sortOrder**: The order for the sorting: "asc" or "desc".
-  - **limit**: A number representing how many reports we want to retrieve. This
-    is specially useful to retrieve the most recent report.
+Lists the reports, each with the values for every autonomous community.
 
-## GET /accumulated-values
+| Query parameter         | Description                                                              |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `from`                  | Only reports from this date, in ISO 8601                                 |
+| `to`                    | Only reports up to this date, in ISO 8601                                |
+| `autonomousCommunities` | A comma-separated list of the communities to include                     |
+| `sortField`             | The field to sort by                                                     |
+| `sortOrder`             | `asc` or `desc`                                                          |
+| `limit`                 | How many reports to return; `limit=1` with `sortOrder=desc` gives the latest |
 
-Get the accumulated values for the latest report available and the diff with the
-previous one.
+### GET /accumulated-values
 
-# License
+Returns the total of each figure, the change since the report before (`diffWithYesterday`, from when the reports were daily) and the date of the last report that has it, since the ministry stopped publishing some of them:
 
-COVID-19 Spain is an [Elías García](https://eliasgarciade.dev) open source
-project, distributed under the
-[GNU General Public License v3.0](https://github.com/elias-garcia/covid-19-spain/blob/master/LICENSE).
+```json
+{
+  "data": {
+    "cases": { "total": 11508309, "diffWithYesterday": 56633, "timestamp": "2022-03-29T00:00:00.000Z" },
+    "hospitalized": { "total": 340130, "diffWithYesterday": 606, "timestamp": "2021-04-16T00:00:00.000Z" }
+  }
+}
+```
+
+## Where things live
+
+- `server/src/apps/scraper/`: downloading and parsing the PDF reports.
+- `server/src/apps/data-initializer/`: the regions and the first reports, loaded on the first run.
+- `server/src/apps/api/`: the REST API.
+- `frontend/src/components/routes/`: the dashboard's Today and Historical pages.
+- `.github/workflows/`: CI, which builds both Docker images, and the Heroku deployment.
+
+## License
+
+[GNU General Public License v3.0](LICENSE)

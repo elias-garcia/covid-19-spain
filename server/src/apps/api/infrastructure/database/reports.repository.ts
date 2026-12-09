@@ -2,7 +2,11 @@ import { MongooseFilterQuery } from "mongoose";
 
 import { ReportsFilters } from "../../domain/reports-filters.interface";
 import { MongoDoc } from "../../../../shared/infrastructure/database/interfaces/mongo-doc.type";
-import { Report } from "../../../../shared/domain/report.interface";
+import {
+  Field,
+  Report,
+  ReportData
+} from "../../../../shared/domain/report.interface";
 import { ReportModel } from "../../../../shared/infrastructure/database/models/report.model";
 import { AccumulatedValues } from "../../../../shared/domain/accumulated-values.interface";
 
@@ -95,91 +99,45 @@ async function getAll(filters: ReportsFilters): Promise<MongoDoc<Report>[]> {
     .exec();
 }
 
-function buildGetAccumulatedValuesAggregationPipeline(): {}[] {
-  return [
-    { $sort: { timestamp: -1 } },
-    { $limit: 2 },
-    {
-      $project: {
-        casesSum: { $sum: "$data.values.cases" },
-        deathsSum: { $sum: "$data.values.deaths" },
-        hospitalizedSum: { $sum: "$data.values.hospitalized" },
-        icuSum: { $sum: "$data.values.icu" },
-        recoveredSum: { $sum: "$data.values.recovered" }
-      }
-    },
-    {
-      $group: {
-        _id: null,
-        groupedCases: { $first: "$casesSum" },
-        casesElems: { $push: "$casesSum" },
-        groupedDeaths: { $first: "$deathsSum" },
-        deathsElems: { $push: "$deathsSum" },
-        groupedHospitalized: { $first: "$hospitalizedSum" },
-        hospitalizedElems: { $push: "$hospitalizedSum" },
-        groupedIcu: { $first: "$icuSum" },
-        icuElems: { $push: "$icuSum" },
-        groupedRecovered: { $first: "$recoveredSum" },
-        recoveredElems: { $push: "$recoveredSum" }
-      }
-    },
-    {
-      $project: {
-        cases: {
-          total: "$groupedCases",
-          diffWithYesterday: {
-            $subtract: [
-              { $arrayElemAt: ["$casesElems", 0] },
-              { $arrayElemAt: ["$casesElems", 1] }
-            ]
-          }
-        },
-        deaths: {
-          total: "$groupedDeaths",
-          diffWithYesterday: {
-            $subtract: [
-              { $arrayElemAt: ["$deathsElems", 0] },
-              { $arrayElemAt: ["$deathsElems", 1] }
-            ]
-          }
-        },
-        hospitalized: {
-          total: "$groupedHospitalized",
-          diffWithYesterday: {
-            $subtract: [
-              { $arrayElemAt: ["$hospitalizedElems", 0] },
-              { $arrayElemAt: ["$hospitalizedElems", 1] }
-            ]
-          }
-        },
-        icu: {
-          total: "$groupedIcu",
-          diffWithYesterday: {
-            $subtract: [
-              { $arrayElemAt: ["$icuElems", 0] },
-              { $arrayElemAt: ["$icuElems", 1] }
-            ]
-          }
-        },
-        recovered: {
-          total: "$groupedRecovered",
-          diffWithYesterday: {
-            $subtract: [
-              { $arrayElemAt: ["$recoveredElems", 0] },
-              { $arrayElemAt: ["$recoveredElems", 1] }
-            ]
-          }
-        }
-      }
-    }
-  ];
+const FIELDS: Field[] = ["cases", "deaths", "hospitalized", "icu", "recovered"];
+
+function sumValues(report: Report, field: Field): number {
+  return report.data.reduce(
+    (total: number, { values }: ReportData) => total + (values[field] || 0),
+    0
+  );
 }
 
-async function getAccumulatedValues(): Promise<MongoDoc<AccumulatedValues>> {
-  const aggregationPipeline = buildGetAccumulatedValuesAggregationPipeline();
-  const aggregationResults = await ReportModel.aggregate(
-    aggregationPipeline
-  ).exec();
+// The last two reports that have the figure for some autonomous community.
+async function getLatestWith(field: Field): Promise<MongoDoc<Report>[]> {
+  return ReportModel.find({
+    data: { $elemMatch: { [`values.${field}`]: { $ne: null } } }
+  })
+    .sort({ timestamp: -1 })
+    .limit(2)
+    .exec();
+}
 
-  return aggregationResults[0];
+async function getAccumulatedValues(): Promise<AccumulatedValues> {
+  const values = await Promise.all(
+    FIELDS.map(async (field: Field) => {
+      const [latest, previous] = await getLatestWith(field);
+
+      if (latest === undefined) {
+        return { total: 0, diffWithYesterday: 0, timestamp: null };
+      }
+
+      const total = sumValues(latest, field);
+
+      return {
+        total,
+        diffWithYesterday:
+          previous === undefined ? 0 : total - sumValues(previous, field),
+        timestamp: latest.timestamp
+      };
+    })
+  );
+  const [cases, deaths, hospitalized, icu, recovered] = values;
+
+  return { cases, deaths, hospitalized, icu, recovered };
 }

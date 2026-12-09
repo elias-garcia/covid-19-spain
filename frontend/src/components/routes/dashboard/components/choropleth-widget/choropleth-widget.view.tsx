@@ -1,5 +1,5 @@
 import React from "react";
-import { useTheme } from "@material-ui/core";
+import { Typography, useTheme } from "@material-ui/core";
 import { ResponsiveChoropleth } from "@nivo/geo";
 
 import autonomousCommunitiesGeoData from "../../../../../data/autonomous-communities.json";
@@ -72,6 +72,25 @@ const ChoroplethWidget: React.FC<ChoroplethWidgetProps> = ({
 
   if (!data) {
     return <></>;
+  }
+
+  if (data.length === 0) {
+    return (
+      <WidgetCard
+        title={{
+          filterOptions,
+          filterValue,
+          rightTitle: "by autonomous community",
+        }}
+        onFilterChange={onFilterChange}
+      >
+        <div className={`${classes.root} ${classes.empty}`}>
+          <Typography color="textSecondary">
+            The last report doesn't have this figure.
+          </Typography>
+        </div>
+      </WidgetCard>
+    );
   }
 
   const domain = getDomain(data);

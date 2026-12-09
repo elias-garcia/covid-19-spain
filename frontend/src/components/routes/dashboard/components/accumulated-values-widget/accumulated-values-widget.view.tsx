@@ -20,6 +20,10 @@ const AccumulatedValuesWidget: React.FC<AccumulatedValuesWidgetProps> = ({
     return <></>;
   }
 
+  // The ministry stopped publishing some figures before others.
+  const getUntil = ({ timestamp }: { timestamp: string | null }) =>
+    timestamp === accumulatedValues.cases.timestamp ? undefined : timestamp;
+
   return (
     <div className={classes.root}>
       <AccumulatedValue
@@ -35,6 +39,7 @@ const AccumulatedValuesWidget: React.FC<AccumulatedValuesWidgetProps> = ({
         color={theme.palette.info.main}
         total={accumulatedValues.hospitalized.total}
         diff={accumulatedValues.hospitalized.diffWithYesterday}
+        until={getUntil(accumulatedValues.hospitalized)}
       />
       <AccumulatedValue
         label="Total in ICU"
@@ -42,6 +47,7 @@ const AccumulatedValuesWidget: React.FC<AccumulatedValuesWidgetProps> = ({
         color={theme.palette.warning.main}
         total={accumulatedValues.icu.total}
         diff={accumulatedValues.icu.diffWithYesterday}
+        until={getUntil(accumulatedValues.icu)}
       />
       <AccumulatedValue
         label="Total deaths"
@@ -49,6 +55,7 @@ const AccumulatedValuesWidget: React.FC<AccumulatedValuesWidgetProps> = ({
         color={theme.palette.error.main}
         total={accumulatedValues.deaths.total}
         diff={accumulatedValues.deaths.diffWithYesterday}
+        until={getUntil(accumulatedValues.deaths)}
       />
       <AccumulatedValue
         label="Total recovered"
@@ -56,6 +63,7 @@ const AccumulatedValuesWidget: React.FC<AccumulatedValuesWidgetProps> = ({
         color={theme.palette.success.main}
         total={accumulatedValues.recovered.total}
         diff={accumulatedValues.recovered.diffWithYesterday}
+        until={getUntil(accumulatedValues.recovered)}
         invertDiffColor={true}
       />
     </div>
