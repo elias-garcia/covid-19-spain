@@ -19,7 +19,6 @@ async function main(): Promise<void> {
         "[MAIN] Checking if the app is being ran for the first time... TRUE"
       );
       await dataInitializer.run();
-      await scraper.runUntilGetUpToDate();
     } else {
       logger.info(
         "[MAIN] Checking if the app is being ran for the first time... FALSE"
@@ -28,6 +27,9 @@ async function main(): Promise<void> {
     }
     scraper.scheduleRun();
     api.bootstrap();
+    // There are hundreds of reports to catch up with, so the API doesn't wait
+    // for them, and a run that was stopped half way goes on from where it was.
+    await scraper.runUntilGetUpToDate();
   } catch (error) {
     logger.error(error);
   }

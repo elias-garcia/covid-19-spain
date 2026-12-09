@@ -13,6 +13,7 @@ const urlPath =
   "profesionales/saludPublica/ccayes/alertasActual/nCov/documentos";
 const pdfNamePrefix = "Actualizacion";
 const possiblePdfNameSuffixes = ["COVID-19", "COVID", "COVID_1200"];
+const MAX_ATTEMPTS = 3;
 
 function getPossiblePdfNames(reportIndex: number): string[] {
   return possiblePdfNameSuffixes.map(
@@ -27,22 +28,40 @@ function getPossibleUrls(reportIndex: number): string[] {
   );
 }
 
-async function getPdfReport(reportIndex: number): Promise<ArrayBuffer> {
-  const possibleUrls: string[] = getPossibleUrls(reportIndex);
-
-  for (const possibleUrl of possibleUrls) {
+// The ministry's server drops a connection every now and then, which doesn't
+// mean the report isn't there.
+async function fetchPdf(url: string): Promise<ArrayBuffer | null> {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const response = await httpClient.get<ArrayBuffer>(possibleUrl, {
+      const response = await httpClient.get<ArrayBuffer>(url, {
         responseType: "arraybuffer"
       });
 
       if (response.status === HttpStatusCode.OK) {
-        logger.info("[SCRAPER] Fetching report... OK");
         return response.data;
       }
     } catch (error) {
-      const { message } = error as AxiosError;
+      const { message, response } = error as AxiosError;
       logger.warn(`[SCRAPER] Fetching report... ${message}`);
+
+      if (response !== undefined) {
+        return null;
+      }
+    }
+  }
+
+  return null;
+}
+
+async function getPdfReport(reportIndex: number): Promise<ArrayBuffer> {
+  const possibleUrls: string[] = getPossibleUrls(reportIndex);
+
+  for (const possibleUrl of possibleUrls) {
+    const pdf = await fetchPdf(possibleUrl);
+
+    if (pdf !== null) {
+      logger.info("[SCRAPER] Fetching report... OK");
+      return pdf;
     }
   }
 
