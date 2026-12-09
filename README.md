@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dashboard-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/dashboard-light.png">
-  <img src=".github/readme/dashboard-light.png" alt="The dashboard for 15 April 2020: total cases, hospitalized, in ICU, deaths and recovered, each with the change since the day before, and a map of Spain shaded by cases in each autonomous community." width="840">
+  <img src=".github/readme/dashboard-light.png" alt="The dashboard for 15 April 2020: total cases, hospitalized, in ICU, deaths and recovered, each with the change since the day before, and a map of Spain shaded by cases in each autonomous community.">
 </picture>
 
 A REST API and a dashboard with the COVID-19 figures for each of Spain's autonomous communities, taken straight from the daily PDF reports of the Ministry of Health.
@@ -13,7 +13,7 @@ I built it in the first weeks of the pandemic, in March and April 2020. Spain on
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/historical-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/historical-light.png">
-  <img src=".github/readme/historical-light.png" alt="The Historical page: confirmed cases over time in Madrid, Cataluña, Andalucía, País Vasco, Comunidad Valenciana and Galicia, from February to April 2020." width="840">
+  <img src=".github/readme/historical-light.png" alt="The Historical page: confirmed cases over time in Madrid, Cataluña, Andalucía, País Vasco, Comunidad Valenciana and Galicia, from February to April 2020.">
 </picture>
 
 ## How it works
@@ -35,7 +35,7 @@ The figures for each region:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hospitalized-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/hospitalized-light.png">
-  <img src=".github/readme/hospitalized-light.png" alt="People in hospital by region, from March to April 2020: Madrid peaks in early April and falls, while Cataluña keeps rising." width="840">
+  <img src=".github/readme/hospitalized-light.png" alt="People in hospital by region, from March to April 2020: Madrid peaks in early April and falls, while Cataluña keeps rising.">
 </picture>
 
 ## Status
