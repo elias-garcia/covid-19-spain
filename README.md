@@ -8,7 +8,7 @@
 
 A REST API and a dashboard with the COVID-19 figures for each of Spain's autonomous communities, taken straight from the daily PDF reports of the Ministry of Health.
 
-I built it in the first weeks of the pandemic, in March and April 2020. Spain only published the figures as PDFs, and the media showed a few national charts. This project reads every report, turns it into structured data and exposes it through an API, so anyone can filter by region and date and draw their own charts. It covers 557 reports, from February 2020 to March 2022. The dashboard is one of those charts.
+The project dates from the first weeks of the pandemic, March and April 2020. Spain only published the figures as PDFs, and the media showed a few national charts. This project reads the reports, turns them into structured data and exposes it through an API, so anyone can filter by region and date and draw their own charts. It covers 557 reports, from February 2020 to March 2022. The dashboard is one of those charts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/historical-dark.png">
@@ -48,7 +48,7 @@ The ministry published 670 reports, and no two periods look the same. The parser
 - **From report 77** the cases are in one table and the hospitalizations, ICU admissions, deaths and recoveries in another. Later the deaths get their own table, and in the last reports they are back with the cases.
 - **The text of a PDF has no cells.** A row can be split across lines, two tables side by side come out with their rows interleaved, and an empty cell leaves no trace. So the parser finds each table by its rows, tells them apart by their headings and, when a row is missing cells, looks for the only way to place the rest that makes sense.
 
-I checked the result against the reports themselves: for every report, the cases of the regions add up to the total the ministry prints, except in four where the report's own total doesn't match its rows.
+The reports themselves are the check: in each one, the cases of the regions add up to the total the ministry prints, except in four where the report's own total doesn't match its rows.
 
 Report 587, from 1 April 2022, is where it stops. From then on the ministry only counted the cases of people over 60, so its figures can't be compared with the earlier ones.
 
