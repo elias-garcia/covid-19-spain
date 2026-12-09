@@ -3,49 +3,60 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/dashboard-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/dashboard-light.png">
-  <img src=".github/readme/dashboard-light.png" alt="The dashboard for 15 April 2020: total cases, hospitalized, in ICU, deaths and recovered, each with the change since the day before, and a map of Spain shaded by cases in each autonomous community.">
+  <img src=".github/readme/dashboard-light.png" alt="The dashboard for 29 March 2022: total cases, hospitalized, in ICU, deaths and recovered, each with the change since the report before and, for the figures the ministry stopped publishing, the date of the last one; below, a map of Spain shaded by cases in each autonomous community.">
 </picture>
 
 A REST API and a dashboard with the COVID-19 figures for each of Spain's autonomous communities, taken straight from the daily PDF reports of the Ministry of Health.
 
-I built it in the first weeks of the pandemic, in March and April 2020. Spain only published the figures as PDFs, and the media showed a few national charts. This project reads every report, turns it into structured data and exposes it through an API, so anyone can filter by region and date and draw their own charts. The dashboard is one of those charts.
+I built it in the first weeks of the pandemic, in March and April 2020. Spain only published the figures as PDFs, and the media showed a few national charts. This project reads every report, turns it into structured data and exposes it through an API, so anyone can filter by region and date and draw their own charts. It covers 557 reports, from February 2020 to March 2022. The dashboard is one of those charts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/historical-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/historical-light.png">
-  <img src=".github/readme/historical-light.png" alt="The Historical page: confirmed cases over time in Madrid, Cataluña, Andalucía, País Vasco, Comunidad Valenciana and Galicia, from February to April 2020.">
+  <img src=".github/readme/historical-light.png" alt="The Historical page: confirmed cases over time in Madrid, Cataluña, Andalucía, País Vasco, Comunidad Valenciana and Galicia, from February 2020 to March 2022, with the sharp rise of the last winter.">
 </picture>
 
 ## How it works
 
 1. **Seed.** On the first run, the server loads the regions and the first reports, which ship with the repo.
-2. **Scrape.** A scraper downloads the next daily report from the ministry's website, extracts its text with `pdf-parse` and parses the table with the figures for each region. On the first run it catches up with every report published so far, and after that a cron job checks for a new one every hour.
+2. **Scrape.** A scraper downloads the next report from the ministry's website, extracts its text with `pdf-parse` and parses the tables with the figures for each region. When the server starts it catches up with every report it doesn't have yet, and a cron job checks for a new one every hour.
 3. **Validate and store.** Each report is validated and saved in MongoDB. The reports changed format often, so a value that a report doesn't include is stored as `null`.
-4. **Serve.** An Express API returns the reports, filtered by date range and region, and the latest totals with the change since the day before.
-5. **Show.** A React dashboard shows today's totals and a map by region, and a Historical page compares regions over time.
+4. **Serve.** An Express API returns the reports, filtered by date range and region, and the latest totals with the change since the report before.
+5. **Show.** A React dashboard shows the latest totals and a map by region, and a Historical page compares regions over time.
 
 The figures for each region:
 
-- **Cases**: confirmed cases.
-- **Deaths**: deaths from COVID-19.
-- **Hospitalized**: people in hospital.
-- **ICU**: people in intensive care.
-- **Recovered**: people who recovered.
+- **Cases**: confirmed cases, in every report.
+- **Deaths**: deaths from COVID-19, in every report.
+- **Hospitalized**: people admitted to hospital, until 16 April 2021.
+- **ICU**: people admitted to intensive care, until 16 April 2021.
+- **Recovered**: people who recovered, until 4 May 2020.
+
+These are the ministry's figures as it published them. It changed how it counted more than once and regions corrected their totals, so some series have steps: Madrid's hospitalizations, for example, jump when it starts to report the total instead of the people in hospital that day.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hospitalized-dark.png">
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/hospitalized-light.png">
-  <img src=".github/readme/hospitalized-light.png" alt="People in hospital by region, from March to April 2020: Madrid peaks in early April and falls, while Cataluña keeps rising.">
+  <img src=".github/readme/hospitalized-light.png" alt="People admitted to hospital by region, from March 2020 to April 2021, with Madrid well above the rest and steps where regions corrected their totals.">
 </picture>
+
+## Reading the reports
+
+The ministry published 670 reports, and no two periods look the same. The parser handles the 550 that go from number 37 to number 586 (the first ones ship with the repo):
+
+- **Up to report 76** there is a single table with every figure.
+- **From report 77** the cases are in one table and the hospitalizations, ICU admissions, deaths and recoveries in another. Later the deaths get their own table, and in the last reports they are back with the cases.
+- **The text of a PDF has no cells.** A row can be split across lines, two tables side by side come out with their rows interleaved, and an empty cell leaves no trace. So the parser finds each table by its rows, tells them apart by their headings and, when a row is missing cells, looks for the only way to place the rest that makes sense.
+
+I checked the result against the reports themselves: for every report, the cases of the regions add up to the total the ministry prints, except in four where the report's own total doesn't match its rows.
+
+Report 587, from 1 April 2022, is where it stops. From then on the ministry only counted the cases of people over 60, so its figures can't be compared with the earlier ones.
 
 ## Status
 
-The hosted dashboard and API ran on Heroku's free plan and are no longer online. The code still installs, builds and runs on Node 22, but two things have changed since 2020:
+The hosted dashboard and API ran on Heroku's free plan and are no longer online. The code still installs, builds and runs on Node 22.
 
-- **The reports moved.** The ministry now serves them from `.../alertasActual/nCov/documentos/` instead of `.../alertasActual/nCov-China/documentos/`, so the scraper's path in `server/src/apps/scraper/application/get-pdf-report.ts` needs that one change.
-- **The format changed.** With that change, the scraper parses every report up to number 76, from 15 April 2020. Report 77 added a fifth column to the table, which the parser doesn't handle yet.
-
-The screenshots show the data the project parses today: from February to 15 April 2020.
+The first start downloads 550 reports, about 750 MB, which takes ten to fifteen minutes. The API answers from the first moment with the reports it has so far, and if the server stops half way it goes on from where it was the next time.
 
 ## Running it locally
 
@@ -105,7 +116,16 @@ Lists the reports, each with the values for every autonomous community.
 
 ### GET /accumulated-values
 
-Returns the totals from the latest report and the change since the one before.
+Returns the total of each figure, the change since the report before and the date of the last report that has it, since the ministry stopped publishing some of them:
+
+```json
+{
+  "data": {
+    "cases": { "total": 11508309, "diffWithYesterday": 56633, "timestamp": "2022-03-29T00:00:00.000Z" },
+    "hospitalized": { "total": 340130, "diffWithYesterday": 606, "timestamp": "2021-04-16T00:00:00.000Z" }
+  }
+}
+```
 
 ## Where things live
 
