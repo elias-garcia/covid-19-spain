@@ -37,11 +37,10 @@ const AccumulatedValue: React.FC<AccumulatedValueProps> = ({
         {total.toLocaleString()}
       </Typography>
       <Typography>{label}</Typography>
-      {until && (
-        <Typography variant="caption" color="textSecondary">
-          Until {new Date(until).toLocaleDateString()}
-        </Typography>
-      )}
+      {/* Always there, so the cards line up whether they have a date or not. */}
+      <Typography variant="caption" color="textSecondary">
+        {until ? `Until ${new Date(until).toLocaleDateString()}` : "\u00a0"}
+      </Typography>
       <AccumulatedValueDiff
         value={diff}
         invertColor={invertDiffColor ? true : false}
